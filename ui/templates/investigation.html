@@ -1,0 +1,28 @@
+{{define "content"}}
+{{$i := .D.Investigation}}{{$t := .D.Row}}
+<div class="page-head"><h1>{{$i.Number}} {{template "decision" $i.Decision}}</h1><div class="actions"><a class="button ghost" href="/samples/{{$t.Sample.ID}}">{{$t.Sample.Number}}</a></div></div>
+<section class="card"><dl class="facts">
+<dt>Sample</dt><dd>{{$t.Sample.Number}} {{$t.Product.Label}} {{$t.Sample.Lot}}</dd>
+<dt>Test</dt><dd>{{$t.Method.Label}}</dd>
+<dt>First result</dt><dd><span class="result fail">{{.D.First.Text}}</span> {{$t.Method.Unit}} by {{.D.First.By}}, {{datetime .D.First.CreatedAt}}</dd>
+<dt>Limits</dt><dd>{{$t.LimitText}}</dd>
+{{if $i.Retests}}<dt>Retests</dt><dd>{{.D.Retests}} of {{$i.Retests}} done, ordered by {{$i.RetestBy}}</dd>{{end}}
+{{if $i.Findings}}<dt>Findings</dt><dd>{{$i.Findings}}</dd>{{end}}
+{{if $i.Decision}}<dt>Decision</dt><dd>{{$i.Decision}} by {{$i.DecidedBy}}, {{datetime $i.DecidedAt}}: {{$i.Cause}}</dd>{{end}}
+</dl></section>
+{{template "attempts" $t}}
+{{if and $i.Open (can $ "supervisor")}}{{if eq .D.First.By .User.Username}}<p class="notice">You entered the first result, so another laboratory manager must investigate it.</p>{{else}}
+<div class="grid two">
+<form method="post" action="/investigations/{{$i.ID}}/findings" class="card"><h2>1. Investigate</h2>{{csrf $}}
+{{textarea .D.F "findings" "What was checked and found" "rows=5" "required" "maxlength=3000"}}
+{{input .D.F "retests" "Retests by another analyst" "number" "min=0" "max=6"}}
+<p class="hint">Check readings, calculation, instrument, reagent, preparation and the sample itself before you order a retest. The number is fixed here, so nobody can repeat the test until it passes.</p>
+<button type="submit">Save</button></form>
+<form method="post" action="/investigations/{{$i.ID}}/decide" class="card" data-confirm="This decision is final. Continue?"><h2>2. Decide</h2>{{csrf $}}
+<div class="field"><label for="decision">Decision</label><select id="decision" name="decision" required><option value="">Choose</option><option value="error">Laboratory error: the first result is void</option><option value="confirmed">Confirmed: the sample does not conform</option></select></div>
+<div class="field"><label for="cause">Cause and action</label><textarea id="cause" name="cause" rows="4" required maxlength="1000"></textarea></div>
+<p class="hint">After a laboratory error the last retest counts and needs a check. Without a retest the test starts again. If a retest is out of specification as well, only Confirmed is possible.</p>
+<button class="danger" type="submit">Decide</button></form></div>{{end}}{{end}}
+<h2 class="no-print">History</h2>
+{{template "history" .D.History}}
+{{end}}

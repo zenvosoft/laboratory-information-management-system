@@ -1,0 +1,14 @@
+{{define "content"}}
+<h1>Import results from an instrument</h1>
+<form method="post" enctype="multipart/form-data" class="card">
+{{csrf $}}
+{{formerror .D}}
+<div class="field"><label for="file">CSV file</label><input id="file" type="file" name="file" accept=".csv,text/csv"></div>
+<div class="field"><label for="text">or paste the lines</label><textarea id="text" name="text" rows="8" class="code">{{.D.Get "text"}}</textarea></div>
+<div class="actions"><button type="submit">Save all results</button><a class="button ghost" href="/worklist">Cancel</a></div>
+</form>
+<section class="card"><h2>Format</h2>
+<p>The first line names the columns: <code>sample,method,instrument,reagent</code> and then one column for each reading of the method, or <code>value</code>.</p>
+<p><code>sample,method,instrument,reagent,m0,m1,m2</code><br><code>S000012,LOD,BAL-1,,25.1034,27.1050,27.0231</code><br><code>S000012,LOD,BAL-1,,24.9871,26.9903,26.9079</code></p>
+<p class="hint">Lines with the same sample and method are determinations of one result. The entries are saved under your name and still need a check by another person. One wrong line stops the whole import. Semicolons are accepted, then with a decimal comma.</p></section>
+{{end}}

@@ -1,0 +1,26 @@
+{{define "content"}}
+<h1>Reports</h1>
+<form method="get" class="filters">
+{{input .D.F "from" "From" "date" "required"}}
+{{input .D.F "to" "To (included)" "date" "required"}}
+<button type="submit">Show</button></form>
+{{if .D.F.OK}}{{$r := .D.R}}
+<p><a class="button ghost" href="/results.csv?from={{.D.F.Get "from"}}&amp;to={{.D.F.Get "to"}}">Results as CSV</a></p>
+<div class="stats">
+<div class="stat"><strong>{{$r.Received}}</strong><span>Samples received</span></div>
+<div class="stat"><strong>{{$r.Reported}}</strong><span>Samples reported</span></div>
+<div class="stat"><strong>{{if $r.Reported}}{{pct $r.OnTimeRate}}{{else}}–{{end}}</strong><span>On time</span></div>
+<div class="stat"><strong>{{if $r.Reported}}{{dur $r.Average}}{{else}}–{{end}}</strong><span>Average turnaround</span></div>
+<div class="stat"><strong>{{$r.Failed}}</strong><span>Samples that do not conform</span></div>
+<div class="stat"><strong>{{$r.OOS}}</strong><span>Investigations opened, {{pct $r.OOSRate}} of first results</span></div>
+<div class="stat"><strong>{{$r.LabErrors}} / {{$r.Confirmed}}</strong><span>Laboratory error / confirmed</span></div>
+<div class="stat"><strong>{{$r.Repeats}}</strong><span>Results void for another reason</span></div>
+</div>
+<div class="grid two">
+<section class="card"><h2>Results by method</h2>{{bars .D.Methods}}</section>
+<section class="card"><h2>Results by analyst</h2>{{bars .D.Analysts}}</section>
+<section class="card"><h2>Out of specification by product and method</h2>{{bars .D.Failures}}</section>
+</div>
+<p class="hint">Turnaround = report − receipt, nights and weekends included. On time = reported not later than due ÷ reported × 100. A sample that was reopened counts with its latest report.</p>
+{{end}}
+{{end}}

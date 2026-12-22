@@ -1,0 +1,14 @@
+{{define "content"}}
+<div class="page-head"><h1>Instruments and reagents</h1><div class="actions">{{if can $ "supervisor"}}<a class="button" href="/instruments/new">Add instrument</a>{{end}}{{if can $ "operator"}}<a class="button" href="/reagents/new">Add reagent lot</a>{{end}}</div></div>
+<h2>Instruments</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Instrument</th><th>Type</th><th>Calibration valid to</th><th>Note</th><th></th></tr></thead>
+<tbody>{{range .D.Instruments}}<tr><td>{{.Label}}{{if not .Active}} {{badge "muted" "Inactive"}}{{end}}</td><td>{{.Type}}</td><td>{{date .DueAt}}{{if .Late}} {{badge "bad" "Expired"}}{{end}}</td><td>{{.Note}}</td><td>{{if can $ "supervisor"}}<a href="/instruments/{{.ID}}/edit">Edit</a>{{end}}</td></tr>
+{{else}}<tr><td colspan="5" class="empty">No instruments yet.</td></tr>{{end}}</tbody></table></div>
+<h2>Reagents and standards</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Reagent</th><th>Lot</th><th>Use until</th><th>Note</th><th></th></tr></thead>
+<tbody>{{range .D.Reagents}}<tr><td>{{.Name}}{{if not .Active}} {{badge "muted" "Used up"}}{{end}}</td><td>{{.Lot}}</td><td>{{date .Expires}}{{if .Late}} {{badge "bad" "Expired"}}{{end}}</td><td>{{.Note}}</td><td>{{if can $ "operator"}}<a href="/reagents/{{.ID}}/edit">Edit</a>{{end}}</td></tr>
+{{else}}<tr><td colspan="5" class="empty">No reagents yet.</td></tr>{{end}}</tbody></table></div>
+<p class="hint">Expired instruments and reagents cannot be used for a result.</p>
+{{end}}

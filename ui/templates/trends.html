@@ -1,0 +1,18 @@
+{{define "content"}}
+<h1>Trends</h1>
+<form method="get" class="filters">
+{{choose .D.F "product" "Product" .D.Products "required"}}
+{{choose .D.F "method" "Method" .D.Methods "required"}}
+{{input .D.F "from" "Taken from" "date" "required"}}
+{{input .D.F "to" "To (included)" "date" "required"}}
+<button type="submit">Show</button></form>
+{{if .D.Shown}}{{$t := .D.T}}
+{{if $t.N}}
+{{template "chart" .D.Chart}}
+<div class="stats"><div class="stat"><strong>{{$t.N}}</strong><span>Results</span></div><div class="stat"><strong>{{printf "%.4g" $t.Mean}}</strong><span>Mean, {{$t.Method.Unit}}</span></div><div class="stat"><strong>{{printf "%.3g" $t.SD}}</strong><span>Standard deviation</span></div><div class="stat"><strong>{{$t.Low}} to {{$t.High}}</strong><span>Range</span></div><div class="stat{{if $t.Failed}} bad{{end}}"><strong>{{$t.Failed}}</strong><span>Out of specification</span></div>{{if $t.HasPpk}}<div class="stat"><strong>{{printf "%.2f" $t.Ppk}}</strong><span>Ppk</span></div>{{end}}</div>
+<div class="table-wrap"><table>
+<thead><tr><th>Taken</th><th>Sample</th><th>Lot</th><th class="num">Result</th><th>Limits</th></tr></thead>
+<tbody>{{range $t.Points}}<tr><td>{{datetime .Sample.TakenAt}}</td><td><a href="/samples/{{.Sample.ID}}">{{.Sample.Number}}</a></td><td>{{.Sample.Lot}}</td><td class="num"><span class="result{{if not .Result.Pass}} fail{{end}}">{{.Result.Text}}</span></td><td>{{.Test.Limits.Text}}</td></tr>{{end}}</tbody></table></div>
+<p class="hint">Only checked results. A result below the limit of quantification is drawn with its calculated value. Ppk = distance from the mean to the nearer limit ÷ (3 × standard deviation, n − 1), with the limits of the latest sample. With fewer than about 30 results it says little.</p>
+{{else}}<p class="empty">No checked results in this period.</p>{{end}}{{end}}
+{{end}}

@@ -1,0 +1,34 @@
+{{define "content"}}
+<h1>{{if .D.ID}}Edit{{else}}Add{{end}} method</h1>
+<form method="post" class="card">
+{{csrf $}}
+{{formerror .D.F}}
+<div class="form-grid">
+{{input .D.F "code" "Code" "text" "required" "maxlength=30" "autofocus"}}
+{{input .D.F "name" "Name" "text" "required" "maxlength=100"}}
+{{input .D.F "reference" "Standard or procedure" "text" "maxlength=100"}}
+{{choose .D.F "kind" "Result" .D.Kinds "required"}}
+{{input .D.F "unit" "Unit" "text" "maxlength=20"}}
+{{input .D.F "decimals" "Decimals of the result" "number" "min=0" "max=6"}}
+{{input .D.F "loq" "Limit of quantification" "number" "min=0" "step=any"}}
+{{input .D.F "hours" "Turnaround, hours" "number" "required" "min=0" "max=10000"}}
+</div>
+<h2>Calculation</h2>
+{{textarea .D.F "inputs" "Readings, one per line, for example m1 = Weight wet, g" "rows=4" "class=code" "maxlength=2000"}}
+{{input .D.F "formula" "Formula, for example (m1-m2)/(m1-m0)*100" "text" "maxlength=300"}}
+<p class="hint">Leave both empty if the value itself is read. The formula knows + − * / ^, brackets, sqrt, ln, log (base 10) and abs.</p>
+<div class="form-grid">
+{{input .D.F "replicates" "Determinations" "number" "min=1" "max=6"}}
+{{input .D.F "max_spread" "Largest difference between them, % of the mean" "number" "min=0" "step=any"}}
+</div>
+<h2>Conditions</h2>
+<div class="form-grid">
+{{input .D.F "instrument_type" "Instrument type" "text" "maxlength=40"}}
+{{input .D.F "control_hours" "A passed control may be this old, hours (0 = no control)" "number" "min=0" "max=10000"}}
+</div>
+{{checkbox .D.F "needs_reagent" "The reagent lot must be recorded"}}
+{{if .D.ID}}{{checkbox .D.F "active" "Active"}}{{end}}
+<p class="hint">Saving makes a new revision of the method. Results keep the readings and the formula they were calculated with.</p>
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="/methods{{if .D.ID}}/{{.D.ID}}{{end}}">Cancel</a></div>
+</form>
+{{end}}

@@ -1,0 +1,12 @@
+{{define "content"}}
+<div class="page-head"><h1>Worklist</h1><div class="actions">{{if can $ "operator"}}<a class="button" href="/import">Import results</a>{{end}}<button type="button" class="ghost" data-print>Print</button></div></div>
+<form method="get" class="filters no-print"><select name="method" aria-label="Method"><option value="">All methods</option>{{range .D.Methods}}<option value="{{.Value}}"{{if eq .Value $.D.Method}} selected{{end}}>{{.Label}}</option>{{end}}</select>
+<label class="check"><input type="checkbox" name="mine" value="1"{{if .D.Mine}} checked{{end}}> Only mine</label><button type="submit">Show</button></form>
+<div class="table-wrap"><table>
+<thead><tr><th>Sample</th><th>Test</th><th>Product</th><th>Limits</th><th>Stored at</th><th>Due</th><th>Analyst</th><th class="no-print"></th></tr></thead>
+<tbody>{{range .D.Rows}}<tr{{if .Sample.Urgent}} class="urgent"{{end}}><td><a href="/samples/{{.Sample.ID}}">{{.Sample.Number}}</a>{{if .Sample.Urgent}} {{badge "bad" "Urgent"}}{{end}}</td><td>{{.Method.Label}}{{if .Retesting}} {{badge "warn" "Retest"}}{{end}}</td><td>{{.Product.Label}} {{.Sample.Lot}}</td><td>{{.LimitText}}</td><td>{{.Sample.Location}}</td><td>{{datetime .Sample.DueAt}}{{if .Sample.Overdue}} {{badge "bad" "Overdue"}}{{end}}</td>
+<td>{{if and (can $ "operator") (eq .Test.Status "open")}}{{if can $ "supervisor"}}<form method="post" action="/tests/{{.Test.ID}}/assign" class="row-form no-print">{{csrf $}}<input name="name" value="{{.Test.AssignedTo}}" maxlength="60" aria-label="Analyst"><button class="ghost" type="submit">Set</button></form>{{else}}{{.Test.AssignedTo}}{{if ne .Test.AssignedTo $.User.Username}} <form method="post" action="/tests/{{.Test.ID}}/assign" class="no-print">{{csrf $}}<input type="hidden" name="name" value="{{$.User.Username}}"><button class="ghost" type="submit">Take</button></form>{{end}}{{end}}{{else}}{{.Test.AssignedTo}}{{end}}</td>
+<td class="no-print">{{if can $ "operator"}}<a class="button" href="/tests/{{.Test.ID}}/enter">Enter</a>{{end}}</td></tr>
+{{else}}<tr><td colspan="8" class="empty">No open tests.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+{{end}}

@@ -1,0 +1,20 @@
+{{define "content"}}
+{{$m := .D.Method}}
+<div class="page-head"><h1>{{$m.Label}}</h1><div class="actions"><a class="button ghost" href="/samples/{{.D.Sample.ID}}">{{.D.Sample.Number}}</a></div></div>
+{{if not .D.CanEnter}}<p class="notice bad">A result cannot be entered now: the sample is not in work, or the test already has a result.</p>{{end}}
+{{if .D.Retesting}}<p class="notice">This is a retest for {{.D.Investigation.Number}}. The first result was {{.D.Current.Result.Text}} {{$m.Unit}}.</p>{{end}}
+<section class="card"><dl class="facts"><dt>Sample</dt><dd>{{.D.Sample.Number}} {{.D.Product.Label}} {{.D.Sample.Lot}}</dd><dt>Limits</dt><dd>{{.D.LimitText}}</dd>{{if $m.Reference}}<dt>Procedure</dt><dd>{{$m.Reference}}</dd>{{end}}{{if $m.Formula}}<dt>Formula</dt><dd class="formula">{{$m.Formula}}</dd>{{end}}</dl></section>
+<form method="post" class="card">
+{{csrf $}}
+{{formerror .D.F}}
+{{if or $m.InstrumentType $m.NeedsReagent}}<div class="form-grid">
+{{if $m.InstrumentType}}{{choose .D.F "instrument_id" (print "Instrument, " $m.InstrumentType) .D.Instruments "required"}}{{end}}
+{{if $m.NeedsReagent}}{{choose .D.F "reagent_id" "Reagent lot" .D.Reagents "required"}}{{end}}</div>{{end}}
+{{if $m.Numeric}}{{range .D.Rows}}<fieldset class="checks"><legend>Determination {{.N}}</legend><div class="readings">{{range .Cells}}<div class="field"><label for="{{.Field}}">{{.Label}}</label><input id="{{.Field}}" name="{{.Field}}" value="{{.Value}}" inputmode="decimal" autocomplete="off" required maxlength="30">{{if .Error}}<span class="error">{{.Error}}</span>{{end}}</div>{{end}}</div></fieldset>{{end}}
+{{else}}{{choose .D.F "pass" "Result" .D.Passes "required"}}{{end}}
+{{input .D.F "note" "Observation" "text" "maxlength=500"}}
+<p class="hint">{{if $m.Numeric}}Enter the readings as they are, without rounding. The value is calculated, averaged and rounded to {{$m.Decimals}} decimals.{{if $m.MaxSpread}} The determinations may differ by {{num $m.MaxSpread}} %.{{end}}{{if $m.LOQ}} Below {{$m.LOQ}} the result is printed as &lt; {{$m.LOQ}}.{{end}}{{end}} An entry cannot be changed afterwards. A mistake is voided with a reason and stays visible.</p>
+<div class="actions"><button type="submit">Save result</button><a class="button ghost" href="/samples/{{.D.Sample.ID}}">Cancel</a></div>
+</form>
+{{if .D.Attempts}}<h2>Earlier attempts</h2>{{template "attempts" .D.TestRow}}{{end}}
+{{end}}

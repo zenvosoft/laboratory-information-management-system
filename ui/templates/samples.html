@@ -1,0 +1,8 @@
+{{define "content"}}
+<div class="page-head"><h1>Samples</h1><div class="actions">{{if can $ "operator"}}<a class="button" href="/samples/new">Register a sample</a>{{end}}<a class="button ghost" href="{{.D.Export}}">Export CSV</a><a class="button ghost" href="/results.csv">Results of 12 months</a></div></div>
+<form method="get" action="/samples" class="filters"><input type="search" name="q" value="{{.D.Q}}" placeholder="Number, lot, product, point, reference" aria-label="Search">
+<select name="state" aria-label="Status"><option value="">All</option>{{range .D.States}}<option value="{{.Value}}"{{if eq .Value $.D.State}} selected{{end}}>{{.Label}}</option>{{end}}</select>
+<button type="submit">Search</button></form>
+{{template "samples" .D.Rows}}
+{{pager .D.Pager}}
+{{end}}

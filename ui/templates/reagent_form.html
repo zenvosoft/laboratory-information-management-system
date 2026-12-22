@@ -1,0 +1,15 @@
+{{define "content"}}
+<h1>{{if .D.ID}}Edit{{else}}Add{{end}} reagent lot</h1>
+<form method="post" class="card">
+{{csrf $}}
+{{formerror .D.F}}
+<div class="form-grid">
+{{input .D.F "name" "Name" "text" "required" "maxlength=100" "autofocus"}}
+{{input .D.F "lot" "Lot" "text" "required" "maxlength=60"}}
+{{input .D.F "expires" "Use until" "date" "required"}}
+</div>
+{{input .D.F "note" "Note" "text" "maxlength=300"}}
+{{if .D.ID}}{{checkbox .D.F "active" "In use"}}{{end}}
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="/equipment">Cancel</a></div>
+</form>
+{{end}}

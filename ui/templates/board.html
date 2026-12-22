@@ -1,0 +1,22 @@
+{{define "content"}}
+<div class="page-head"><h1>Overview</h1><div class="actions">{{if can $ "operator"}}<a class="button" href="/samples/new">Register a sample</a><a class="button ghost" href="/import">Import results</a>{{end}}</div></div>
+<form method="get" action="/find" class="filters"><input type="search" name="q" placeholder="Scan or type a sample number, lot, reference" aria-label="Find a sample" autofocus><button type="submit">Find</button></form>
+<div id="board" data-refresh="60">
+<div class="stats">
+<div class="stat"><strong>{{.D.Active}}</strong><span><a href="/samples?state=active">Samples in the laboratory</a></span></div>
+<div class="stat{{if .D.Urgent}} warn{{end}}"><strong>{{.D.Urgent}}</strong><span><a href="/samples?state=urgent">Urgent</a></span></div>
+<div class="stat{{if .D.Overdue}} bad{{end}}"><strong>{{len .D.Overdue}}</strong><span><a href="/samples?state=overdue">Overdue</a></span></div>
+<div class="stat"><strong>{{.D.OpenTests}}</strong><span><a href="/worklist">Tests not finished</a></span></div>
+<div class="stat{{if .D.OOS}} bad{{end}}"><strong>{{len .D.OOS}}</strong><span><a href="/investigations?state=open">Open investigations</a></span></div>
+</div>
+<div class="grid two">
+<section class="card"><h2>Overdue</h2>{{if .D.Overdue}}<table><tbody>{{range .D.Overdue}}<tr><td><a href="/samples/{{.Sample.ID}}">{{.Sample.Number}}</a> {{.Product.Label}} {{.Sample.Lot}}</td><td>due {{ago .Sample.DueAt}}</td></tr>{{end}}</tbody></table>{{else}}<p class="hint">Nothing.</p>{{end}}</section>
+<section class="card"><h2>Out of specification</h2>{{if .D.OOS}}<table><tbody>{{range .D.OOS}}<tr><td><a href="/investigations/{{.Investigation.ID}}">{{.Investigation.Number}}</a> {{.Row.Method.Code}} on {{.Row.Sample.Number}}<br><span class="hint">{{.First.Text}} {{.Row.Method.Unit}}, limit {{.Row.LimitText}}</span></td><td>{{ago .Investigation.CreatedAt}}</td></tr>{{end}}</tbody></table>{{else}}<p class="hint">No open investigation.</p>{{end}}</section>
+<section class="card"><h2>All results in, to review and report</h2>{{if .D.Review}}<table><tbody>{{range .D.Review}}<tr><td><a href="/samples/{{.Sample.ID}}">{{.Sample.Number}}</a> {{.Product.Label}} {{.Sample.Lot}}</td><td>{{.Done}} of {{.Tests}} checked</td></tr>{{end}}</tbody></table>{{else}}<p class="hint">Nothing.</p>{{end}}</section>
+<section class="card"><h2>Not received yet</h2>{{if .D.Expected}}<table><tbody>{{range .D.Expected}}<tr><td><a href="/samples/{{.Sample.ID}}">{{.Sample.Number}}</a> {{.Product.Label}} {{.Sample.Lot}}</td><td>taken {{ago .Sample.TakenAt}}</td></tr>{{end}}</tbody></table>{{else}}<p class="hint">Nothing is on its way.</p>{{end}}</section>
+<section class="card"><h2>Instruments and reagents</h2>{{if or .D.Instruments .D.Reagents}}<table><tbody>
+{{range .D.Instruments}}<tr><td><a href="/equipment">{{.Label}}</a></td><td>calibration to {{date .DueAt}} {{if .Late}}{{badge "bad" "Expired"}}{{end}}</td></tr>{{end}}
+{{range .D.Reagents}}<tr><td><a href="/equipment">{{.Label}}</a></td><td>use until {{date .Expires}} {{if .Late}}{{badge "bad" "Expired"}}{{end}}</td></tr>{{end}}</tbody></table>{{else}}<p class="hint">Nothing expires within 14 days.</p>{{end}}</section>
+<section class="card"><h2>Rejected controls</h2>{{if .D.Controls}}<table><tbody>{{range .D.Controls}}<tr><td><a href="/controls/{{.Control.ID}}">{{.Control.Label}}</a><br><span class="hint">{{.Last.Rejected}}</span></td><td>{{ago .Last.CreatedAt}}</td></tr>{{end}}</tbody></table>{{else}}<p class="hint">The last control of every material passed.</p>{{end}}</section>
+</div></div>
+{{end}}

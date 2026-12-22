@@ -1,0 +1,9 @@
+{{define "content"}}
+<div class="page-head"><h1>Methods</h1><div class="actions">{{if can $ "supervisor"}}<a class="button" href="/methods/new">Add method</a>{{end}}</div></div>
+<form method="get" class="filters"><input type="search" name="q" value="{{.D.Q}}" placeholder="Code, name, reference" aria-label="Search"><button type="submit">Search</button></form>
+<div class="table-wrap"><table>
+<thead><tr><th>Method</th><th>Reference</th><th>Unit</th><th>Instrument</th><th class="num">Determinations</th><th class="num">Hours</th></tr></thead>
+<tbody>{{range .D.Items}}<tr><td><a href="/methods/{{.ID}}">{{.Label}}</a>{{if not .Active}} {{badge "muted" "Inactive"}}{{end}}</td><td>{{.Reference}}</td><td>{{if .Numeric}}{{.Unit}}{{else}}conforms or not{{end}}</td><td>{{.InstrumentType}}</td><td class="num">{{.Replicates}}</td><td class="num">{{.Hours}}</td></tr>
+{{else}}<tr><td colspan="6" class="empty">No methods found.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+{{end}}

@@ -1,0 +1,18 @@
+{{define "content"}}
+<h1>{{if .D.New}}Add{{else}}Edit{{end}} control</h1>
+<form method="post" class="card">
+{{csrf $}}
+{{formerror .D.F}}
+<div class="form-grid">
+{{input .D.F "code" "Code" "text" "required" "maxlength=30" "autofocus"}}
+{{input .D.F "name" "Name" "text" "required" "maxlength=100"}}
+{{input .D.F "lot" "Lot" "text" "required" "maxlength=60"}}
+{{choose .D.F "method_id" "Method" .D.Methods "required"}}
+{{input .D.F "target" "Target value" "number" "required" "step=any"}}
+{{input .D.F "sd" "Standard deviation" "number" "required" "min=0" "step=any"}}
+</div>
+{{if not .D.New}}{{checkbox .D.F "active" "Active"}}{{end}}
+<p class="hint">Take target and standard deviation from your own series of measurements or from the certificate of the material. They are fixed after the first run.</p>
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="/controls">Cancel</a></div>
+</form>
+{{end}}

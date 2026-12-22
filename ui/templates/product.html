@@ -1,0 +1,20 @@
+{{define "content"}}
+{{$p := .D.Product}}
+<div class="page-head"><h1>{{$p.Label}}{{if not $p.Active}} {{badge "muted" "Inactive"}}{{end}}</h1><div class="actions">{{if and (can $ "operator") $p.Active}}<a class="button" href="/samples/new?product={{$p.ID}}">Register a sample</a>{{end}}{{if can $ "supervisor"}}<a class="button ghost" href="/products/{{$p.ID}}/edit">Edit</a>{{end}}</div></div>
+{{range .D.Specs}}{{$s := .Spec}}{{$open := and .Editable (can $ "supervisor")}}
+<section class="card"><h2>Specification revision {{$s.Rev}} {{template "specstate" $s.Status}}</h2>
+<p>{{$s.Change}}{{if $s.ReleasedBy}}. Released by {{$s.ReleasedBy}}, {{datetime $s.ReleasedAt}}{{end}}. Written by {{join $s.Editors ", "}}.</p>
+<div class="table-wrap"><table><thead><tr><th>Test</th><th>Limits</th><th>Unit</th>{{if $open}}<th></th>{{end}}</tr></thead>
+<tbody>{{range .Rows}}<tr><td><a href="/methods/{{.Method.ID}}">{{.Method.Label}}</a></td><td>{{.Line.Limits.Text}}</td><td>{{.Method.Unit}}</td>{{if $open}}<td><form method="post" action="/speclines/{{.Line.ID}}/delete">{{csrf $}}<button class="danger" type="submit">Remove</button></form></td>{{end}}</tr>
+{{else}}<tr><td colspan="4" class="empty">No tests yet.</td></tr>{{end}}</tbody></table></div>
+{{if $open}}<form method="post" action="/specs/{{$s.ID}}/line">{{csrf $}}<div class="form-grid">{{choose $.D.F "method_id" "Method" $.D.Methods "required"}}
+<div class="field"><label for="min">Lower limit</label><input id="min" name="min" type="number" step="any"></div>
+<div class="field"><label for="max">Upper limit</label><input id="max" name="max" type="number" step="any"></div>
+<div class="field"><label for="expect">What is accepted, if no number</label><input id="expect" name="expect" maxlength="200"></div></div>
+<p class="hint">Limits are included. Leave both empty to report the value only. A method that is already in the list gets the new limits.</p><button type="submit">Save test</button></form>
+<form method="post" action="/specs/{{$s.ID}}/release" data-confirm="Release this specification?">{{csrf $}}<p class="hint">Somebody who did not work on this revision releases it. Samples that are registered already keep their limits.</p><button type="submit">Release</button></form>{{end}}
+</section>{{end}}
+{{if and (can $ "supervisor") (not .D.HasDraft)}}<form method="post" action="/products/{{$p.ID}}/spec" class="card"><h2>New revision</h2>{{csrf $}}<div class="field"><label for="change">What changes and why</label><input id="change" name="change" required maxlength="500"></div><button type="submit">Start draft</button></form>{{end}}
+<h2>History</h2>
+{{template "history" .D.History}}
+{{end}}

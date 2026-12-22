@@ -1,0 +1,23 @@
+{{define "content"}}
+<h1>Register a sample</h1>
+<form method="post" class="card">
+{{csrf $}}
+{{formerror .D.F}}
+<div class="form-grid">
+{{choose .D.F "product_id" "Product" .D.Products "autofocus"}}
+{{choose .D.F "type" "Type" .D.Types "required"}}
+{{input .D.F "lot" "Lot" "text" "maxlength=60"}}
+{{input .D.F "point" "Sampling point" "text" "maxlength=60"}}
+{{input .D.F "taken_at" "Taken at" "datetime-local" "required"}}
+{{input .D.F "taken_by" "Taken by" "text" "required" "maxlength=60"}}
+{{input .D.F "reference" "Order, complaint or customer" "text" "maxlength=60"}}
+{{input .D.F "location" "Stored at" "text" "maxlength=60"}}
+</div>
+{{input .D.F "description" "Description" "text" "maxlength=200"}}
+{{if .D.Methods}}<fieldset class="checks"><legend>Other tests</legend>{{range .D.Methods}}<label class="check"><input type="checkbox" name="{{.Field}}"{{if .On}} checked{{end}}> {{.Label}}</label>{{end}}</fieldset>{{end}}
+{{checkbox .D.F "urgent" "Urgent"}}
+{{checkbox .D.F "received" "The sample is in the laboratory now, in good condition"}}
+<p class="hint">With a product the sample gets the tests and limits of its released specification. Other tests have no limits. Only products with a released specification are listed.</p>
+<div class="actions"><button type="submit">Register</button><a class="button ghost" href="/samples">Cancel</a></div>
+</form>
+{{end}}

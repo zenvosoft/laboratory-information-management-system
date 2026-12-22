@@ -1,0 +1,16 @@
+{{define "content"}}
+{{$m := .D.M}}
+<div class="page-head"><h1>{{$m.Label}}{{if not $m.Active}} {{badge "muted" "Inactive"}}{{end}}</h1><div class="actions">{{if can $ "supervisor"}}<a class="button ghost" href="/methods/{{$m.ID}}/edit">Edit</a>{{end}}</div></div>
+<section class="card"><dl class="facts">
+<dt>Revision</dt><dd>{{$m.Revision}}, {{datetime $m.UpdatedAt}}</dd>
+{{if $m.Reference}}<dt>Procedure</dt><dd>{{$m.Reference}}</dd>{{end}}
+<dt>Result</dt><dd>{{if $m.Numeric}}{{$m.Decimals}} decimals, {{if $m.Unit}}{{$m.Unit}}{{else}}no unit{{end}}{{else}}conforms or not{{end}}</dd>
+{{if $m.LOQ}}<dt>Limit of quantification</dt><dd>{{$m.LOQ}} {{$m.Unit}}</dd>{{end}}
+{{if $m.Inputs}}<dt>Readings</dt><dd>{{range $m.Inputs}}<span class="formula">{{.Name}}</span> = {{.Label}}<br>{{end}}</dd><dt>Formula</dt><dd class="formula">{{$m.Formula}}</dd>{{end}}
+{{if $m.Numeric}}<dt>Determinations</dt><dd>{{$m.Replicates}}{{if $m.MaxSpread}}, may differ by {{num $m.MaxSpread}} % of the mean{{end}}</dd>{{end}}
+{{if $m.InstrumentType}}<dt>Instrument</dt><dd>{{$m.InstrumentType}}{{if $m.ControlHours}}, control passed within {{$m.ControlHours}} hours{{end}}</dd>{{end}}
+{{if $m.NeedsReagent}}<dt>Reagent</dt><dd>lot must be recorded</dd>{{end}}
+<dt>Turnaround</dt><dd>{{$m.Hours}} hours</dd></dl></section>
+<h2>History</h2>
+{{template "history" .D.History}}
+{{end}}

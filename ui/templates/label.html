@@ -1,0 +1,10 @@
+{{define "content"}}
+{{$s := .D.Sample}}
+<div class="page-head no-print"><h1>Label {{$s.Number}}</h1><div class="actions"><button type="button" data-print>Print</button><a class="button ghost" href="/samples/{{$s.ID}}">Back</a></div></div>
+<div class="label"><span class="big">{{$s.Number}}{{if $s.Urgent}} <span class="urgent">URGENT</span>{{end}}</span>
+<svg viewBox="0 0 {{.D.Width}} 40" preserveAspectRatio="none" shape-rendering="crispEdges" aria-label="Barcode {{$s.Number}}">{{range .D.Bars}}<rect x="{{.X}}" y="0" width="{{.Y}}" height="40"/>{{end}}</svg>
+<p><strong>{{.D.Product.Label}}</strong> {{$s.Description}}</p>
+<p>{{if $s.Lot}}Lot {{$s.Lot}}{{end}} {{$s.Point}}</p>
+<p>Taken {{datetime $s.TakenAt}}, {{$s.TakenBy}}</p></div>
+<p class="hint no-print">74 mm wide. The barcode is Code 39 and holds the sample number. Scan it into the search field of the overview. Set the paper size of the label printer in the print window.</p>
+{{end}}

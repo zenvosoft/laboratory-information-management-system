@@ -1,0 +1,36 @@
+{{define "samplestate"}}{{if eq .Status "expected"}}{{badge "muted" "Not received"}}{{else if eq .Status "received"}}{{badge "info" "Received"}}{{else if eq .Status "testing"}}{{badge "info" "In testing"}}{{else if eq .Status "review"}}{{badge "warn" "To review"}}{{else if eq .Status "cancelled"}}{{badge "muted" "Cancelled"}}{{else if eq .Verdict "conforms"}}{{badge "good" "Conforms"}}{{else if eq .Verdict "fails"}}{{badge "bad" "Does not conform"}}{{else}}{{badge "warn" "Incomplete"}}{{end}}{{if .Urgent}} {{badge "bad" "Urgent"}}{{end}}{{if .Overdue}} {{badge "bad" "Overdue"}}{{end}}{{end}}
+
+{{define "teststate"}}{{if eq .Test.Status "open"}}{{badge "muted" "Open"}}{{else if eq .Test.Status "entered"}}{{badge "warn" "To check"}}{{else if eq .Test.Status "oos"}}{{badge "bad" "Investigation"}}{{else if eq .Test.Status "skipped"}}{{badge "muted" "Left out"}}{{else if eq .Verdict "fail"}}{{badge "bad" "Fails"}}{{else}}{{badge "good" "Checked"}}{{end}}{{end}}
+
+{{define "specstate"}}{{if eq . "released"}}{{badge "good" "Released"}}{{else if eq . "draft"}}{{badge "info" "Draft"}}{{else}}{{badge "muted" "Superseded"}}{{end}}{{end}}
+
+{{define "decision"}}{{if eq . ""}}{{badge "warn" "Open"}}{{else if eq . "confirmed"}}{{badge "bad" "Confirmed"}}{{else}}{{badge "info" "Laboratory error"}}{{end}}{{end}}
+
+{{define "samples"}}
+<div class="table-wrap"><table>
+<thead><tr><th>Sample</th><th>Product</th><th>Lot</th><th>Point</th><th>Due</th><th class="num">Tests</th><th>Status</th></tr></thead>
+<tbody>{{range .}}<tr{{if .Sample.Urgent}} class="urgent"{{end}}><td><a href="/samples/{{.Sample.ID}}">{{.Sample.Number}}</a><br><span class="hint">{{.Sample.Type}}</span></td><td>{{.Product.Label}}{{if .Sample.Description}} {{.Sample.Description}}{{end}}</td><td>{{.Sample.Lot}}</td><td>{{.Sample.Point}}</td><td>{{if not .Sample.DueAt.IsZero}}{{datetime .Sample.DueAt}}{{end}}</td><td class="num">{{.Done}} of {{.Tests}}</td><td>{{template "samplestate" .Sample}}{{if .OOS}} {{badge "bad" "OOS"}}{{end}}</td></tr>
+{{else}}<tr><td colspan="7" class="empty">No samples found.</td></tr>{{end}}</tbody></table></div>
+{{end}}
+
+{{define "history"}}
+<div class="table-wrap no-print"><table>
+<thead><tr><th>When</th><th>Who</th><th>Action</th><th>Detail</th></tr></thead>
+<tbody>{{range .}}<tr><td>{{datetime .CreatedAt}}</td><td>{{.Actor}}</td><td>{{.Action}}</td><td>{{.Detail}}</td></tr>
+{{else}}<tr><td colspan="4" class="empty">No history.</td></tr>{{end}}</tbody></table></div>
+{{end}}
+
+{{define "chart"}}
+<div class="chart-wrap"><svg class="chart" viewBox="0 0 {{.W}} {{.H}}" role="img" aria-label="Line chart of the values below">
+{{range .Lines}}<line class="{{.Class}}" x1="16" x2="815" y1="{{.Y}}" y2="{{.Y}}"/><text x="822" y="{{.Y}}" dy="4">{{.Label}}</text>{{end}}
+<polyline points="{{.Path}}"/>
+{{range .Dots}}<circle class="{{.Class}}" cx="{{.X}}" cy="{{.Y}}" r="5"><title>{{.Title}}</title></circle>{{end}}
+</svg></div>
+{{end}}
+
+{{define "attempts"}}
+<div class="table-wrap"><table>
+<thead><tr><th>Attempt</th><th class="num">Result</th><th>Readings</th><th>With</th><th>Entered</th><th>Remark</th></tr></thead>
+<tbody>{{$m := .Method}}{{range .Attempts}}{{$r := .Result}}<tr{{if not $r.Valid}} class="void"{{end}}><td>{{$r.Attempt}}{{if $r.Retest}} retest{{end}}</td><td class="num"><span class="result{{if not $r.Pass}} fail{{end}}">{{$r.Text}}</span> {{$m.Unit}}</td><td class="formula">{{range $r.ReadingText}}{{.}}<br>{{end}}{{if gt (len $r.Values) 1}}difference {{num $r.Spread}} %{{end}}</td><td>{{.Instrument.Code}}{{if .Reagent.ID}}<br>{{.Reagent.Label}}{{end}}</td><td>{{$r.By}}<br>{{datetime $r.CreatedAt}}</td><td class="why">{{$r.Note}}{{if not $r.Valid}} <strong>Void ({{$r.VoidedBy}}):</strong> {{$r.VoidReason}}{{end}}</td></tr>
+{{else}}<tr><td colspan="6" class="empty">No result yet.</td></tr>{{end}}</tbody></table></div>
+{{end}}

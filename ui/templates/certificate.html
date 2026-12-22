@@ -1,0 +1,26 @@
+{{define "content"}}
+{{$s := .D.Sample}}{{$c := .D.Settings}}
+<div class="page-head no-print"><h2>Certificate</h2><div class="actions"><button type="button" data-print>Print</button><a class="button ghost" href="/samples/{{$s.ID}}">Back to the sample</a></div></div>
+<article class="certificate">
+<header><div><h1>Certificate of analysis</h1><p>{{$s.Number}}, revision {{$s.CertRev}}</p></div><div><p><strong>{{$c.Laboratory}}</strong></p><p>{{$c.Address}}</p></div></header>
+{{if gt $s.CertRev 1}}<p><strong>This revision replaces all earlier certificates of this sample.</strong></p>{{end}}
+<dl class="facts">
+{{if .D.Product.ID}}<dt>Product</dt><dd>{{.D.Product.Label}}</dd>{{end}}
+{{if $s.Description}}<dt>Description</dt><dd>{{$s.Description}}</dd>{{end}}
+{{if $s.Lot}}<dt>Lot</dt><dd>{{$s.Lot}}</dd>{{end}}
+{{if $s.Point}}<dt>Sampling point</dt><dd>{{$s.Point}}</dd>{{end}}
+{{if $s.Reference}}<dt>Reference</dt><dd>{{$s.Reference}}</dd>{{end}}
+<dt>Taken</dt><dd>{{datetime $s.TakenAt}} by {{$s.TakenBy}}</dd>
+<dt>Received</dt><dd>{{datetime $s.ReceivedAt}}. Condition: {{$s.Condition}}</dd>
+{{if .D.Product.ID}}<dt>Specification</dt><dd>revision {{.D.Spec.Rev}}, released {{date .D.Spec.ReleasedAt}}</dd>{{end}}
+</dl>
+<div class="table-wrap"><table>
+<thead><tr><th>Test</th><th>Method</th><th>Limits</th><th class="num">Result</th><th>Verdict</th></tr></thead>
+<tbody>{{range .D.Tests}}<tr>{{$res := .Current.Result}}<td>{{if $res.ID}}{{$res.MethodName}}{{else}}{{.Method.Name}}{{end}}</td><td>{{.Method.Code}}{{if $res.ID}} revision {{$res.MethodRevision}}{{if $res.Reference}}, {{$res.Reference}}{{end}}{{end}}</td><td>{{.LimitText}}</td>
+{{if eq .Test.Status "skipped"}}<td class="num">not tested</td><td>{{.Test.SkipReason}}</td>{{else}}<td class="num"><strong>{{.Current.Result.Text}}</strong> {{.Method.Unit}}</td><td>{{if eq .Verdict "pass"}}conforms{{else if eq .Verdict "fail"}}does not conform{{else}}for information{{end}}</td>{{end}}</tr>{{end}}</tbody></table></div>
+<p class="verdict {{if eq $s.Verdict "conforms"}}good{{else if eq $s.Verdict "fails"}}bad{{else}}warn{{end}}">{{if not .D.Product.ID}}{{if eq $s.Verdict "fails"}}Does not conform{{else}}Tested without a specification{{end}}{{else if eq $s.Verdict "incomplete"}}Incomplete: not every test of the specification was done{{else}}{{$s.VerdictText}}{{if eq $s.Verdict "conforms"}} to the specification{{end}}{{end}}</p>
+{{if $s.Comment}}<p>{{$s.Comment}}</p>{{end}}
+<p>Reported by {{$s.ReportedBy}}, {{datetime $s.ReportedAt}}. Results were checked by a second person.</p>
+<p class="hint">{{$c.Footer}}</p>
+</article>
+{{end}}

@@ -1,0 +1,9 @@
+{{define "content"}}
+<h1>Out of specification</h1>
+<form method="get" class="filters"><select name="state" aria-label="Decision"><option value="">All</option>{{range .D.States}}<option value="{{.Value}}"{{if eq .Value $.D.State}} selected{{end}}>{{.Label}}</option>{{end}}</select><button type="submit">Show</button></form>
+<div class="table-wrap"><table>
+<thead><tr><th>Number</th><th>Sample</th><th>Test</th><th class="num">Result</th><th>Limits</th><th>Opened</th><th>Decision</th></tr></thead>
+<tbody>{{range .D.Rows}}<tr><td><a href="/investigations/{{.Investigation.ID}}">{{.Investigation.Number}}</a></td><td><a href="/samples/{{.Row.Sample.ID}}">{{.Row.Sample.Number}}</a> {{.Row.Product.Label}} {{.Row.Sample.Lot}}</td><td>{{.Row.Method.Label}}</td><td class="num"><span class="result fail">{{.First.Text}}</span> {{.Row.Method.Unit}}</td><td>{{.Row.LimitText}}</td><td>{{datetime .Investigation.CreatedAt}}</td><td>{{template "decision" .Investigation.Decision}}</td></tr>
+{{else}}<tr><td colspan="7" class="empty">No results out of specification.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+{{end}}

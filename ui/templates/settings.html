@@ -1,0 +1,15 @@
+{{define "content"}}
+<h1>Settings</h1>
+<form method="post" class="card">
+{{csrf $}}
+{{formerror .D}}
+{{input .D "laboratory" "Laboratory" "text" "maxlength=100"}}
+{{input .D "address" "Address on the certificate" "text" "maxlength=300"}}
+<div class="form-grid">
+{{input .D "urgent_hours" "Hours for an urgent sample" "number" "required" "min=1" "max=1000"}}
+{{input .D "retain_days" "Days to keep a sample after the report" "number" "required" "min=0" "max=10000"}}
+</div>
+{{textarea .D "footer" "Text at the end of the certificate" "rows=2" "maxlength=500"}}
+<div class="actions"><button type="submit">Save</button></div>
+</form>
+{{end}}

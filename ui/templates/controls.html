@@ -1,0 +1,7 @@
+{{define "content"}}
+<div class="page-head"><h1>Control charts</h1><div class="actions">{{if can $ "supervisor"}}<a class="button" href="/controls/new">Add control</a>{{end}}</div></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Control</th><th>Method</th><th class="num">Target</th><th class="num">SD</th><th class="num">Runs</th><th>Last run</th><th>Result</th></tr></thead>
+<tbody>{{range .D}}<tr><td><a href="/controls/{{.Control.ID}}">{{.Control.Label}}</a>{{if not .Control.Active}} {{badge "muted" "Inactive"}}{{end}}</td><td>{{.Method.Label}}</td><td class="num">{{.Control.Target}}</td><td class="num">{{.Control.SD}}</td><td class="num">{{.Runs}}</td><td>{{if .Runs}}{{datetime .Last.CreatedAt}}{{end}}</td><td>{{if .Runs}}{{if .Last.Rejected}}{{badge "bad" "Rejected"}}{{else if .Last.Warning}}{{badge "warn" "Warning"}}{{else}}{{badge "good" "Passed"}}{{end}}{{end}}</td></tr>
+{{else}}<tr><td colspan="7" class="empty">No control materials yet.</td></tr>{{end}}</tbody></table></div>
+{{end}}

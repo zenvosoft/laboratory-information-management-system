@@ -1,0 +1,15 @@
+{{define "content"}}
+{{$c := .D.Control}}
+<div class="page-head"><h1>{{$c.Label}}</h1><div class="actions">{{if can $ "supervisor"}}<a class="button ghost" href="/controls/{{$c.ID}}/edit">Edit</a>{{end}}</div></div>
+<p>{{.D.Method.Label}}, target {{$c.Target}}, standard deviation {{$c.SD}} {{.D.Method.Unit}}</p>
+{{if and $c.Active (can $ "operator")}}<form method="post" action="/controls/{{$c.ID}}/run" class="card inline">{{csrf $}}{{choose .D.F "instrument_id" "Instrument" .D.Instruments "required"}}<div class="field"><label for="value">Value{{if .D.Method.Unit}}, {{.D.Method.Unit}}{{end}}</label><input id="value" name="value" type="number" step="any" required></div><button type="submit">Save run</button></form>{{end}}
+{{if .D.Runs}}
+{{if gt (len .D.All) 1}}<p>Instrument: {{range .D.All}}{{if eq .ID $.D.Chosen}}<strong>{{.Code}}</strong> {{else}}<a href="/controls/{{$c.ID}}?instrument={{.ID}}">{{.Code}}</a> {{end}}{{end}}</p>{{end}}
+{{template "chart" .D.Chart}}
+<div class="stats"><div class="stat"><strong>{{.D.N}}</strong><span>Runs that count</span></div><div class="stat"><strong>{{printf "%.4g" .D.Mean}}</strong><span>Mean</span></div><div class="stat"><strong>{{printf "%.3g" .D.SD}}</strong><span>Standard deviation found</span></div><div class="stat"><strong>{{printf "%+.2f" .D.Bias}} %</strong><span>Mean against target</span></div></div>
+<div class="table-wrap"><table>
+<thead><tr><th>When</th><th>Instrument</th><th class="num">Value</th><th class="num">z</th><th>By</th><th>Judgement</th></tr></thead>
+<tbody>{{range .D.Newest}}{{$r := .Run}}<tr><td>{{datetime $r.CreatedAt}}</td><td>{{.Instrument.Code}}</td><td class="num">{{$r.Value}}</td><td class="num">{{$r.ZText}}</td><td>{{$r.By}}</td><td>{{if $r.Rejected}}{{badge "bad" "Rejected"}} {{$r.Rejected}}{{if $r.Action}}<br>{{$r.Action}} ({{$r.ActionBy}}){{else if can $ "operator"}}<form method="post" action="/runs/{{$r.ID}}/correct" class="row-form">{{csrf $}}<input name="action" required maxlength="500" placeholder="What was done" aria-label="Action"><button type="submit">Save</button></form>{{end}}{{else if $r.Warning}}{{badge "warn" "Warning"}}{{else}}{{badge "good" "Passed"}}{{end}}</td></tr>{{end}}</tbody></table></div>
+{{else}}<p class="empty">No runs yet.</p>{{end}}
+<section class="card"><h2>Rules</h2><p>z = (value − target) ÷ standard deviation. A run is rejected when</p><ul><li>1-3s: it is beyond 3 standard deviations</li><li>2-2s: two in a row are beyond 2 on the same side</li><li>R-4s: two in a row are beyond 2 on opposite sides</li><li>4-1s: four in a row are beyond 1 on the same side</li><li>10x: ten in a row are on the same side of the target</li></ul><p class="hint">Counting starts again after a rejection. The rules look at one instrument at a time and show the last 40 runs.</p></section>
+{{end}}

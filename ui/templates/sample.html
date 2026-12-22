@@ -1,0 +1,49 @@
+{{define "content"}}
+{{$s := .D.Sample}}{{$me := .User.Username}}
+<div class="page-head"><h1>{{$s.Number}} {{template "samplestate" $s}}</h1><div class="actions">
+{{if eq $s.Status "reported"}}<a class="button" href="/samples/{{$s.ID}}/certificate">Certificate</a>{{end}}<a class="button ghost" href="/samples/{{$s.ID}}/label">Label</a></div></div>
+{{if and (eq $s.Status "review") (eq .D.Missing 0)}}<p class="notice good">Every result is checked. The sample can be reported.</p>{{end}}
+{{if and .D.Waiting $s.Active (can $ "operator")}}<form method="post" action="/samples/{{$s.ID}}/accept" class="notice">{{csrf $}}<strong>{{.D.Waiting}} result{{if gt .D.Waiting 1}}s{{end}} of a colleague wait{{if eq .D.Waiting 1}}s{{end}} for a check.</strong> Compare the readings below with the raw data first. <button type="submit">All are correct</button></form>{{end}}
+<section class="card"><dl class="facts">
+{{if .D.Product.ID}}<dt>Product</dt><dd><a href="/products/{{.D.Product.ID}}">{{.D.Product.Label}}</a>, specification revision {{.D.Spec.Rev}}</dd>{{end}}
+{{if $s.Description}}<dt>Description</dt><dd>{{$s.Description}}</dd>{{end}}
+<dt>Type</dt><dd>{{$s.Type}}</dd>
+{{if $s.Lot}}<dt>Lot</dt><dd><a href="/samples?q={{$s.Lot}}">{{$s.Lot}}</a></dd>{{end}}
+{{if $s.Point}}<dt>Sampling point</dt><dd>{{$s.Point}}</dd>{{end}}
+{{if $s.Reference}}<dt>Reference</dt><dd>{{$s.Reference}}</dd>{{end}}
+<dt>Taken</dt><dd>{{datetime $s.TakenAt}} by {{$s.TakenBy}}</dd>
+{{if $s.ReceivedBy}}<dt>Received</dt><dd>{{datetime $s.ReceivedAt}} by {{$s.ReceivedBy}}. {{$s.Condition}}</dd><dt>Due</dt><dd>{{datetime $s.DueAt}}</dd>{{end}}
+{{if $s.Location}}<dt>Stored at</dt><dd>{{$s.Location}}</dd>{{end}}
+{{if eq $s.Status "reported"}}<dt>Reported</dt><dd>{{datetime $s.ReportedAt}} by {{$s.ReportedBy}}. {{$s.Comment}}</dd>{{end}}
+{{if $s.CancelReason}}<dt>Cancelled</dt><dd>{{$s.CancelReason}}</dd>{{end}}
+{{if $s.DisposedBy}}<dt>Disposed of</dt><dd>{{datetime $s.DisposedAt}} by {{$s.DisposedBy}}</dd>{{else if not $s.RetainUntil.IsZero}}<dt>Keep until</dt><dd>{{date $s.RetainUntil}}</dd>{{end}}
+</dl></section>
+{{if and (eq $s.Status "expected") (can $ "operator")}}
+<form method="post" action="/samples/{{$s.ID}}/receive" class="card"><h2>Receive in the laboratory</h2>{{csrf $}}<div class="form-grid">
+<div class="field"><label for="condition">Condition on receipt</label><input id="condition" name="condition" value="Good" required maxlength="200"></div>
+<div class="field"><label for="loc">Stored at</label><input id="loc" name="location" value="{{$s.Location}}" maxlength="60"></div></div><button type="submit">Receive</button></form>
+{{end}}
+<h2>Tests</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Test</th><th>Limits</th><th class="num">Result</th><th>Status</th><th>By</th><th></th></tr></thead>
+<tbody>{{range .D.Tests}}{{$t := .Test}}<tr><td><a href="/methods/{{.Method.ID}}">{{.Method.Code}}</a> {{.Method.Name}}{{if $t.Extra}} {{badge "muted" "extra"}}{{end}}</td><td>{{.LimitText}}</td>
+<td class="num">{{if .Current.Result.ID}}<span class="result{{if not .Current.Result.Pass}} fail{{end}}">{{.Current.Result.Text}}</span> {{.Method.Unit}}{{end}}</td>
+<td>{{template "teststate" .}}{{if eq $t.Status "skipped"}}<br><span class="hint">{{$t.SkipReason}}</span>{{end}}{{if .Investigation.ID}}<br><a href="/investigations/{{.Investigation.ID}}">{{.Investigation.Number}}</a>{{end}}</td>
+<td>{{if .Current.Result.ID}}{{.Current.Result.By}}{{if $t.AcceptedBy}}, checked by {{$t.AcceptedBy}}{{end}}{{else}}{{$t.AssignedTo}}{{end}}</td>
+<td>{{if and .CanEnter (can $ "operator")}}<a class="button" href="/tests/{{$t.ID}}/enter">{{if .Retesting}}Enter retest{{else}}Enter{{end}}</a>{{end}}
+{{if and $s.Active (eq $t.Status "entered") (can $ "operator")}}{{if ne .Current.Result.By $me}}<form method="post" action="/tests/{{$t.ID}}/accept">{{csrf $}}<button type="submit">Correct</button></form>{{end}}{{end}}
+{{if and $s.Active (or (eq $t.Status "entered") (eq $t.Status "accepted")) .Current.Result.Pass (can $ "supervisor")}}<details class="more"><summary>Return</summary><form method="post" action="/tests/{{$t.ID}}/return" class="row-form">{{csrf $}}<input name="reason" required maxlength="500" placeholder="What is wrong" aria-label="Reason"><button class="danger" type="submit">Void result</button></form></details>{{end}}
+{{if and $s.Active (eq $t.Status "open") (can $ "supervisor")}}<details class="more"><summary>Leave out</summary><form method="post" action="/tests/{{$t.ID}}/skip" class="row-form">{{csrf $}}<input name="reason" required maxlength="500" placeholder="Reason" aria-label="Reason"><button class="danger" type="submit">Leave out</button></form></details>{{end}}</td></tr>{{end}}</tbody></table></div>
+{{range .D.Tests}}{{if .Attempts}}<h3>{{.Method.Label}}{{if .Current.Result.Formula}}: <span class="formula">{{.Current.Result.Formula}}</span>{{end}}</h3>{{template "attempts" .}}{{end}}{{end}}
+<div class="grid two no-print">
+{{if and (can $ "supervisor") $s.Active}}<form method="post" action="/samples/{{$s.ID}}/report" class="card"><h2>Report</h2>{{csrf $}}<div class="field"><label for="comment">Comment on the certificate</label><input id="comment" name="comment" maxlength="500"></div>
+<p class="hint">{{if .D.Missing}}{{.D.Missing}} of {{len .D.Tests}} tests are not checked yet.{{else}}The verdict follows from the results.{{end}}</p><button type="submit"{{if .D.Missing}} disabled{{end}}>Report</button></form>{{end}}
+{{if and (can $ "supervisor") (eq $s.Status "reported") (not $s.DisposedBy)}}<form method="post" action="/samples/{{$s.ID}}/reopen" class="card" data-confirm="Take the certificate back?"><h2>Reopen</h2>{{csrf $}}<div class="field"><label for="why">Reason</label><input id="why" name="reason" required maxlength="500"></div><p class="hint">The certificate is withdrawn. The next one gets a new revision. Tell everybody who has the old one.</p><button class="danger" type="submit">Reopen</button></form>{{end}}
+{{if and (can $ "operator") .D.More (or $s.Active (eq $s.Status "expected"))}}<form method="post" action="/samples/{{$s.ID}}/test" class="card"><h2>Add a test</h2>{{csrf $}}{{choose .D.F "method_id" "Method" .D.More "required"}}<button type="submit">Add</button></form>{{end}}
+{{if and (can $ "operator") $s.ReceivedBy (not $s.DisposedBy)}}<form method="post" action="/samples/{{$s.ID}}/move" class="card"><h2>Move</h2>{{csrf $}}<div class="field"><label for="to">New place</label><input id="to" name="location" required maxlength="60"></div><button type="submit">Save</button></form>{{end}}
+{{if and (can $ "operator") (or (eq $s.Status "reported") (eq $s.Status "cancelled")) (not $s.DisposedBy)}}<form method="post" action="/samples/{{$s.ID}}/dispose" class="card" data-confirm="Was the material really thrown away?"><h2>Dispose of the material</h2>{{csrf $}}<div class="field"><label for="dr">Reason, needed before {{date $s.RetainUntil}}</label><input id="dr" name="reason" maxlength="500"></div><button class="danger" type="submit">Disposed of</button></form>{{end}}
+{{if and (can $ "supervisor") (or $s.Active (eq $s.Status "expected"))}}<form method="post" action="/samples/{{$s.ID}}/cancel" class="card" data-confirm="Cancel this sample?"><h2>Cancel the sample</h2>{{csrf $}}<div class="field"><label for="cr">Reason</label><input id="cr" name="reason" required maxlength="500"></div><button class="danger" type="submit">Cancel sample</button></form>{{end}}
+</div>
+<h2 class="no-print">History</h2>
+{{template "history" .D.History}}
+{{end}}
